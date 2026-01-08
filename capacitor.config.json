@@ -1,0 +1,6 @@
+{
+    "appId": "com.hapit.app",
+    "appName": "Hapit",
+    "webDir": ".",
+    "bundledWebRuntime": false
+}

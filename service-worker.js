@@ -4,6 +4,8 @@ const ASSETS = [
     './index.html',
     './style.css',
     './app.js',
+    './manifest.json',
+    './icon.png',
     'https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Tajawal:wght@400;500;700&display=swap',
     'https://unpkg.com/lucide@latest',
     'https://cdn.jsdelivr.net/npm/chart.js'
