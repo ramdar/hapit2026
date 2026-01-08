@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hapit - تعقب العادات</title>
+    <meta name="description" content="تطبيق متطور لتعقب العادات اليومية، الحسنة والسيئة، مع نظام نقاط وإحصائيات دقيقة.">
+    <!-- PWA -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Tajawal:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Charts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Navigation -->
+        <nav class="glass nav-top">
+            <div class="logo">
+                <i data-lucide="zap" class="accent-icon"></i>
+                <span>Hapit</span>
+            </div>
+            <div class="nav-actions">
+                <button id="add-habit-btn" class="btn-primary">
+                    <i data-lucide="plus"></i>
+                    <span>إضافة عادة</span>
+                </button>
+                <button id="show-stats-btn" class="btn-icon" title="الإحصائيات">
+                    <i data-lucide="bar-chart-2"></i>
+                </button>
+                <button id="show-manage-btn" class="btn-icon" title="إدارة العادات">
+                    <i data-lucide="list-checks"></i>
+                </button>
+                <button id="show-report-btn" class="btn-icon" title="التقارير">
+                    <i data-lucide="file-text"></i>
+                </button>
+                <button id="show-settings-btn" class="btn-icon">
+                    <i data-lucide="settings"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main id="main-content">
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view active">
+                <header class="dashboard-header">
+                    <div class="date-navigator glass">
+                        <button id="prev-day"><i data-lucide="chevron-right"></i></button>
+                        <div class="current-date-info">
+                            <h2 id="display-date">اليوم</h2>
+                            <small id="display-full-date"></small>
+                        </div>
+                        <button id="next-day"><i data-lucide="chevron-left"></i></button>
+                    </div>
+
+                    <div class="progress-container glass">
+                        <div class="progress-header">
+                            <h2>إنجاز اليوم</h2>
+                            <span id="daily-points">0 نقطة</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="progress-fill" style="width: 0%"></div>
+                        </div>
+                        <p id="progress-text">ابدأ يومك بتحقيق عاداتك!</p>
+                    </div>
+                </header>
+
+                <div class="habit-filters">
+                    <button class="filter-btn active" data-filter="all">الكل</button>
+                    <button class="filter-btn" data-filter="todo">غير تام</button>
+                    <button class="filter-btn" data-filter="done">تم الإنجاز</button>
+                </div>
+
+                <div id="habit-list" class="habit-list">
+                    <!-- Habits will be injected here -->
+                    <div class="empty-state">
+                        <i data-lucide="clipboard-list"></i>
+                        <p>لا توجد عادات مضافة بعد. اضغط على "إضافة عادة" للبدء.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Stats View -->
+            <section id="stats-view" class="view">
+                <div class="back-nav">
+                    <button class="btn-back"><i data-lucide="arrow-right"></i> العودة</button>
+                    <h2>الإحصائيات</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card glass">
+                        <h3>الاستمرارية (Streak)</h3>
+                        <div class="streak-value">0 يوم</div>
+                    </div>
+                    <div class="stat-card glass full-width">
+                        <h3>أفضل يوم إنجاز</h3>
+                        <div id="best-day-val" class="streak-value" style="font-size: 1.5rem;">-</div>
+                    </div>
+                    <div class="stat-card glass full-width">
+                        <h3>الأداء الأسبوعي</h3>
+                        <canvas id="weekly-chart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Report View -->
+            <section id="report-view" class="view">
+                <div class="back-nav">
+                    <button class="btn-back"><i data-lucide="arrow-right"></i> العودة</button>
+                    <h2>تقرير الإنجاز الشهري</h2>
+                </div>
+                <div class="report-controls glass">
+                    <select id="report-month-select"></select>
+                    <button id="print-report-btn" class="btn-secondary">
+                        <i data-lucide="printer"></i> طباعة التقرير
+                    </button>
+                </div>
+                <div class="report-scroll-container">
+                    <div id="report-table-container" class="glass">
+                        <!-- Table will be injected here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manage Habits View -->
+            <section id="manage-view" class="view">
+                <div class="back-nav">
+                    <button class="btn-back"><i data-lucide="arrow-right"></i> العودة</button>
+                    <h2>إدارة العادات</h2>
+                </div>
+                <div class="manage-header glass">
+                    <button class="btn-primary" onclick="app.toggleModal(true)">
+                        <i data-lucide="plus"></i> إضافة عادة جديدة
+                    </button>
+                </div>
+                <div id="manage-habits-list" class="manage-list">
+                    <!-- Management rows injected here -->
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-view" class="view">
+                <div class="back-nav">
+                    <button class="btn-back"><i data-lucide="arrow-right"></i> العودة</button>
+                    <h2>الإعدادات</h2>
+                </div>
+                <div class="settings-list glass">
+                    <div class="setting-item">
+                        <span>الوضع الليلي</span>
+                        <label class="switch">
+                            <input type="checkbox" id="theme-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="setting-item">
+                        <span>النسخ الاحتياطي</span>
+                        <div class="setting-actions">
+                            <button id="export-btn" class="btn-secondary">تصدير</button>
+                            <button id="import-btn" class="btn-secondary">استيراد</button>
+                        </div>
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid var(--glass-border); margin: 1rem 0;">
+                    <div class="setting-item">
+                        <span style="color: var(--danger)">منطقة الخطر</span>
+                        <button id="reset-data-btn" class="btn-secondary"
+                            style="border-color: var(--danger); color: var(--danger);">حذف كل البيانات</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modals -->
+        <div id="habit-modal" class="modal">
+            <div class="modal-content glass">
+                <div class="modal-header">
+                    <h2 id="modal-title">إضافة عادة جديدة</h2>
+                    <button class="close-modal"><i data-lucide="x"></i></button>
+                </div>
+                <form id="habit-form">
+                    <input type="hidden" id="edit-habit-id">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>اسم العادة</label>
+                            <input type="text" id="habit-name" required placeholder="مثلاً: صلاة الفجر">
+                        </div>
+                        <div class="form-group" style="flex: 0 0 80px;">
+                            <label>رمز (Emoji)</label>
+                            <input type="text" id="habit-emoji" placeholder="✨" value="✨">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>نوع العادة</label>
+                            <select id="habit-type">
+                                <option value="good">عادة حسنة (+)</option>
+                                <option value="bad">عادة سيئة (-)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>التصنيف</label>
+                            <select id="habit-category">
+                                <option value="religious">ديني</option>
+                                <option value="social">اجتماعي</option>
+                                <option value="work">عمل</option>
+                                <option value="health">صحة</option>
+                                <option value="personal">شخصي</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>تاريخ البدء</label>
+                            <input type="date" id="habit-start-date">
+                        </div>
+                        <div class="form-group">
+                            <label>الأهمية (أيزنهاور)</label>
+                            <select id="habit-priority">
+                                <option value="1">هام وعاجل</option>
+                                <option value="2">هام وغير عاجل</option>
+                                <option value="3">عاجل وغير هام</option>
+                                <option value="4">غير هام وغير عاجل</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>التكرار</label>
+                            <select id="habit-frequency">
+                                <option value="daily">يومي</option>
+                                <option value="weekly">أسبوعي</option>
+                                <option value="monthly">شهري</option>
+                            </select>
+                        </div>
+                        <div class="form-group" id="frequency-day-group">
+                            <label>يوم البدء (في الشهر)</label>
+                            <input type="number" id="habit-month-day" min="1" max="31" value="1">
+                        </div>
+                    </div>
+
+                    <div id="weekly-days-picker" class="days-picker" style="display: none;">
+                        <label>أيام الأسبوع</label>
+                        <div class="days-grid">
+                            <label class="day-chip"><input type="checkbox" value="6"> السبت</label>
+                            <label class="day-chip"><input type="checkbox" value="0"> الأحد</label>
+                            <label class="day-chip"><input type="checkbox" value="1"> الاثنين</label>
+                            <label class="day-chip"><input type="checkbox" value="2"> الثلاثاء</label>
+                            <label class="day-chip"><input type="checkbox" value="3"> الأربعاء</label>
+                            <label class="day-chip"><input type="checkbox" value="4"> الخميس</label>
+                            <label class="day-chip"><input type="checkbox" value="5"> الجمعة</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>التوقيت</label>
+                        <select id="habit-time">
+                            <option value="all-day">طوال اليوم</option>
+                            <option value="morning">صباحاً</option>
+                            <option value="afternoon">بعد الظهر</option>
+                            <option value="evening">مساءً</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>العادات الفرعية</label>
+                        <div id="sub-habits-container">
+                            <!-- Injected sub-habits -->
+                        </div>
+                        <button type="button" id="add-sub-habit" class="btn-text">
+                            <i data-lucide="plus-circle"></i> إضافة عادة فرعية
+                        </button>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn-primary full-width">حفظ العادة</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Notifications Container -->
+        <div id="notifications"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>

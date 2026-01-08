@@ -1,0 +1,13 @@
+{
+    "name": "hapit",
+    "version": "1.0.0",
+    "description": "Hapit Habit Tracker",
+    "main": "app.js",
+    "scripts": {
+        "start": "echo 'Open index.html in your browser'"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {}
+}
